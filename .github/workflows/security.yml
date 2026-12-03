@@ -2,7 +2,7 @@ name: Weekly dependency audit
 
 # New advisories are published all the time, also for code that hasn't changed:
 # check the dependencies of main every Monday. A failure shows up in the Actions tab
-# and GitHub sends the owner a notification.
+# and GitHub sends the owner a notification; n8n also opens a Critical bug in Notion.
 on:
   schedule:
     - cron: "17 6 * * 1"
@@ -19,3 +19,26 @@ jobs:
       - uses: EmbarkStudios/cargo-deny-action@17aeb3c839e42274e2b8adf721c8c65edfdc74dd # v2
         with:
           command: check
+      # Opens a Critical bug in Notion via n8n (TSK-279). The GitHub values go in
+      # through env + jq, never pasted into the script: a branch name is user input.
+      - name: Notify n8n on failure
+        if: failure()
+        env:
+          WEBHOOK_URL: ${{ secrets.N8N_AUDIT_WEBHOOK_URL }}
+          TOKEN: ${{ secrets.N8N_AUDIT_TOKEN }}
+          REPO: ${{ github.repository }}
+          WORKFLOW: ${{ github.workflow }}
+          JOB: ${{ github.job }}
+          BRANCH: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$WEBHOOK_URL" ] || [ -z "$TOKEN" ]; then
+            echo "N8N_AUDIT_WEBHOOK_URL / N8N_AUDIT_TOKEN not set, no ticket"; exit 0
+          fi
+          jq -n --arg repo "$REPO" --arg workflow "$WORKFLOW" --arg job "$JOB" \
+                --arg branch "$BRANCH" --arg sha "$SHA" --arg run_url "$RUN_URL" \
+                '{repo: $repo, workflow: $workflow, job: $job, branch: $branch, sha: $sha, run_url: $run_url}' |
+            curl -sS --fail --max-time 30 -X POST "$WEBHOOK_URL" \
+              -H "Content-Type: application/json" -H "X-Wortfluss-Token: $TOKEN" \
+              --data-binary @-
