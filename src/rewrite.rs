@@ -306,7 +306,10 @@ impl App {
             };
             let answer = match result {
                 Ok(t) => Answer::Text(t),
-                Err(e) => Answer::Failed(format!("{e:#}")),
+                Err(e) => {
+                    crate::report::record_error(&format!("rewrite window: {e:#}"));
+                    Answer::Failed(format!("{e:#}"))
+                }
             };
             let mut answers = answers.lock().unwrap();
             let slot = &mut answers[tone][column(lang)];
@@ -530,10 +533,17 @@ impl eframe::App for App {
                 Some(Err(e)) => {
                     ui.label(egui::RichText::new(e).color(glass::DANGER));
                     ui.add_space(4.0);
-                    if glass::button(ui, Some(Icon::Retry), t("rw.retry"), Kind::Secondary, true).clicked() {
-                        let (tone, lang) = (self.tone, self.lang);
-                        self.request(tone, lang, None, ctx);
-                    }
+                    ui.horizontal(|ui| {
+                        if glass::button(ui, Some(Icon::Retry), t("rw.retry"), Kind::Secondary, true).clicked() {
+                            let (tone, lang) = (self.tone, self.lang);
+                            self.request(tone, lang, None, ctx);
+                        }
+                        if glass::button(ui, None, t("rw.report"), Kind::Secondary, true).clicked() {
+                            if let Err(err) = crate::report::open(Some(e)) {
+                                eprintln!("could not open the bug form: {err:#}");
+                            }
+                        }
+                    });
                 }
                 Some(Ok(_)) => {
                     egui::ScrollArea::vertical()

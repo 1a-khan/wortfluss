@@ -304,3 +304,19 @@ pub fn open_path(path: &Path) -> Result<()> {
         .context("could not open Explorer")?;
     Ok(())
 }
+
+/// For problem reports: the bug form's "System" choice and a more exact description
+/// ("Windows 11 24H2, build 26100").
+pub fn os_version() -> (String, String) {
+    let key = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion";
+    let build = reg_get(HKEY_LOCAL_MACHINE, key, "CurrentBuildNumber", RRF_SUBKEY_WOW6464KEY).unwrap_or_default();
+    let release = reg_get(HKEY_LOCAL_MACHINE, key, "DisplayVersion", RRF_SUBKEY_WOW6464KEY).unwrap_or_default();
+    // Windows 11 still calls itself "Windows 10" in ProductName; the build tells them apart.
+    let choice = if build.parse::<u32>().is_ok_and(|b| b >= 22000) { "Windows 11" } else { "Windows 10" };
+    let detail = [format!("{choice} {release}").trim().to_string(), format!("build {build}")]
+        .into_iter()
+        .filter(|s| !s.ends_with("build "))
+        .collect::<Vec<_>>()
+        .join(", ");
+    (choice.to_string(), detail)
+}

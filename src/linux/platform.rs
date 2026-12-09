@@ -252,3 +252,26 @@ pub fn open_path(path: &Path) -> Result<()> {
         .context("could not open the file manager")?;
     Ok(())
 }
+
+/// For problem reports: the bug form's "System" choice and a more exact description
+/// ("Ubuntu 26.04 LTS, GNOME, wayland").
+pub fn os_version() -> (String, String) {
+    let desktop = std::env::var("XDG_CURRENT_DESKTOP").unwrap_or_default();
+    let choice = if desktop.to_uppercase().contains("GNOME") {
+        "Linux (GNOME)"
+    } else if desktop.to_uppercase().contains("KDE") {
+        "Linux (KDE)"
+    } else {
+        "Linux (other)"
+    };
+    let name = std::fs::read_to_string("/etc/os-release")
+        .ok()
+        .and_then(|s| {
+            s.lines()
+                .find_map(|l| l.strip_prefix("PRETTY_NAME=").map(|v| v.trim_matches('"').to_string()))
+        })
+        .unwrap_or_else(|| "Linux".into());
+    let session = std::env::var("XDG_SESSION_TYPE").unwrap_or_default();
+    let detail = [name, desktop, session].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(", ");
+    (choice.to_string(), detail)
+}

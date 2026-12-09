@@ -672,6 +672,40 @@ const TEXTS: &[Row] = &[
         "Aktualizacja nie powiodła się: {}",
         "Aggiornamento non riuscito: {}",
     ]),
+    ("tray.report", ["Report a problem", "Problem melden", "Sorun bildir", "Informar de un problema", "Zgłoś problem", "Segnala un problema"]),
+    ("tray.report_github", [
+        "Open bug report on GitHub…",
+        "Fehlerbericht auf GitHub öffnen …",
+        "GitHub'da hata raporu aç…",
+        "Abrir informe de error en GitHub…",
+        "Otwórz zgłoszenie błędu na GitHubie…",
+        "Apri segnalazione su GitHub…",
+    ]),
+    ("tray.report_save", [
+        "Save report as file (to e-mail)…",
+        "Bericht als Datei speichern (zum Mailen) …",
+        "Raporu dosya olarak kaydet (e-posta için)…",
+        "Guardar informe como archivo (para enviar por correo)…",
+        "Zapisz raport jako plik (do wysłania e-mailem)…",
+        "Salva il rapporto come file (da inviare per e-mail)…",
+    ]),
+    ("rw.report", ["Report problem", "Problem melden", "Sorunu bildir", "Informar del problema", "Zgłoś problem", "Segnala problema"]),
+    ("msg.report_hint", [
+        "To report it: tray menu → Report a problem.",
+        "Melden: Tray-Menü → Problem melden.",
+        "Bildirmek için: tepsi menüsü → Sorun bildir.",
+        "Para informar: menú de la bandeja → Informar de un problema.",
+        "Aby zgłosić: menu w zasobniku → Zgłoś problem.",
+        "Per segnalarlo: menu dell'area di notifica → Segnala un problema.",
+    ]),
+    ("msg.report_saved", [
+        "Problem report saved: {}",
+        "Problembericht gespeichert: {}",
+        "Sorun raporu kaydedildi: {}",
+        "Informe del problema guardado: {}",
+        "Raport problemu zapisany: {}",
+        "Rapporto del problema salvato: {}",
+    ]),
 ];
 
 #[cfg(test)]

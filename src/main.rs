@@ -29,6 +29,7 @@ mod overlay;
 mod overlay;
 mod platform;
 mod providers;
+mod report;
 mod rewrite;
 mod session;
 mod speakers;
@@ -97,6 +98,7 @@ fn run() -> Result<()> {
             Ok(())
         }
         Some("usage") => usage::report(),
+        Some("report" | "bug" | "problem") => report::cmd(&args[1..]),
         Some("typing-test" | "typingtest" | "speed-test") => setup::typing_test(),
         Some("retry") => retry(args.get(1)),
         Some("session" | "sessions") => session::cmd(&args[1..]),
@@ -564,14 +566,14 @@ fn worker() -> Result<()> {
                         println!("[skipped {:.0} s without speech]", clip.seconds());
                     }
                     if cfg.mode == Mode::Toggle && rec.quiet >= QUIET_STOP {
-                        report(&i18n::tf("msg.no_speech", &[&format!("{QUIET_STOP:.0}")]));
+                        notice(&i18n::tf("msg.no_speech", &[&format!("{QUIET_STOP:.0}")]));
                         stop(&mut rec, &current);
                     }
                 }
             }
             (Mode::Hold, Up) | (Mode::Toggle, Down) => stop(&mut rec, &current),
             (_, Timeout(n)) if n == take && rec.recorder.is_some() => {
-                report(&i18n::tf("msg.limit", &[&duration_text(cfg.max_seconds)]));
+                notice(&i18n::tf("msg.limit", &[&duration_text(cfg.max_seconds)]));
                 stop(&mut rec, &current);
             }
             (_, SessionKey) => handle_action(hotkey::Action::Session),
@@ -746,6 +748,15 @@ fn handle_action(action: hotkey::Action) {
                 report(&format!("{e:#}"));
             }
         }
+        ReportProblem => {
+            if let Err(e) = report::open(None) {
+                report(&format!("{e:#}"));
+            }
+        }
+        SaveReport => match report::save(None) {
+            Ok(path) => info(&i18n::tf("msg.report_saved", &[&path.display().to_string()])),
+            Err(e) => report(&format!("{e:#}")),
+        },
         OpenSettings => {
             if let Err(e) = platform::open_in_terminal(&["setup"]) {
                 report(&format!("{e:#}"));
@@ -1002,9 +1013,21 @@ pub(crate) fn is_hallucination(text: &str) -> bool {
     )
 }
 
-/// Print an error and show it as a desktop notification (vtt usually runs without a terminal).
+/// Print an error and show it as a desktop notification (vtt usually runs without a
+/// terminal). It is remembered for "Report a problem" in the tray menu.
 fn report(msg: &str) {
     eprintln!("error: {msg}");
+    report::record_error(msg);
+    let _ = notification()
+        .summary("Wortfluss")
+        .body(&format!("{msg}\n\n{}", i18n::t("msg.report_hint")))
+        .timeout(8000)
+        .show();
+}
+
+/// Something the user should know that is not an error (not kept for problem reports).
+fn notice(msg: &str) {
+    eprintln!("{msg}");
     let _ = notification()
         .summary("Wortfluss")
         .body(msg)
