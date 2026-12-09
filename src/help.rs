@@ -43,6 +43,8 @@ COMMANDS
     vtt retry [FILE] transcribe pieces that failed earlier (e.g. no internet); fills
                      the gaps in session transcripts (FILE, or all in the session folder)
     vtt update       install a new version now (automatic every 6 h; auto_update = false: off)
+    vtt report       report a problem: opens the GitHub bug form with version, system and
+                     recent errors filled in (no keys, no dictated text); --save: as a file
     vtt mics         list the microphones; choose one with `vtt set mic`
     vtt session start [title] [--source system|mic|both]   transcribe a lecture/meeting
     vtt session stop  stop it and write notes        vtt session status

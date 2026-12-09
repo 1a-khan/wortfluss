@@ -177,7 +177,19 @@ oder festlegen mit `vtt set typing-speed`.
 
 ## 7. Feedback und Fehler melden
 
-Etwas funktioniert nicht, oder Ihnen fehlt etwas? Bitte melden:
+**Ein Problem direkt aus Wortfluss melden:** Tray-Symbol → **Problem melden** →
+**Fehlerbericht auf GitHub öffnen**. (Zeigt das Umschreiben-Fenster einen Fehler, macht der
+Knopf **Problem melden** dasselbe; im Terminal: `vtt report`.) Ihr Browser öffnet das
+Fehlerformular, in dem Version, System, Sprachdienst und die letzten Fehler schon eingetragen
+sind. Ergänzen Sie, was Sie getan haben, prüfen Sie den Text und klicken Sie auf **Create**.
+Vorher wird nichts gesendet.
+
+Wortfluss lässt Ihre API-Schlüssel, diktierten Text, Mitschriften und Sitzungsnamen weg und
+ersetzt Ihren Benutzernamen und die Namen von Mikrofonen. Kein GitHub-Konto? **Bericht als
+Datei speichern (zum Mailen)** im selben Menü (oder `vtt report --save`) schreibt denselben
+Bericht in eine Textdatei, die Sie per E-Mail schicken können.
+
+Etwas anderes funktioniert nicht, oder Ihnen fehlt etwas? Bitte melden:
 **[github.com/1a-khan/wortfluss/issues/new/choose](https://github.com/1a-khan/wortfluss/issues/new/choose)**
 (kostenloses GitHub-Konto nötig). Dort gibt es ein kurzes Formular für Fehler und eines für
 Ideen. Hilfreich sind: was Sie getan haben, was passiert ist, und die Ausgabe von `vtt check`.

@@ -170,7 +170,18 @@ Measure yours with `vtt typing-test` (type one sentence, about 30 seconds), or s
 
 ## 7. Feedback and bug reports
 
-Something doesn't work, or you're missing something? Please tell us:
+**Report a problem from Wortfluss itself:** tray icon → **Report a problem** → **Open bug
+report on GitHub**. (When the rewrite window shows an error, its **Report problem** button
+does the same; in a terminal: `vtt report`.) Your browser opens the bug form with the
+version, your system, the speech service and the last errors already filled in. Add what you
+did, check the text, then press **Create**. Nothing is sent before you press it.
+
+Wortfluss leaves out your API keys, dictated text, transcripts and session names, and
+replaces your user name and microphone names. No GitHub account? **Save report as file
+(to e-mail)** in the same menu (or `vtt report --save`) writes the same report to a text file
+you can send by e-mail.
+
+Something else doesn't work, or you're missing something? Please tell us:
 **[github.com/1a-khan/wortfluss/issues/new/choose](https://github.com/1a-khan/wortfluss/issues/new/choose)**
 (free GitHub account needed). There's a short form for bugs and one for ideas. Helpful: what
 you did, what happened, and the output of `vtt check`.

@@ -205,6 +205,11 @@ fn menu(t: &VttTray) -> Menu {
     items.push(Box::new(sep()));
     items.push(Box::new(item("settings", &with_key(crate::i18n::t("tray.settings"), &t.shortcut_settings))));
     items.push(Box::new(item("updates", crate::i18n::t("tray.updates"))));
+    let report_github = item("report", crate::i18n::t("tray.report_github"));
+    let report_save = item("report:save", crate::i18n::t("tray.report_save"));
+    if let Ok(m) = Submenu::with_items(crate::i18n::t("tray.report"), true, &[&report_github as &dyn IsMenuItem, &report_save]) {
+        items.push(Box::new(m));
+    }
     let version = MenuItem::new(format!("Wortfluss {}", env!("CARGO_PKG_VERSION")), false, None);
     let made_by = MenuItem::new(crate::i18n::tf("tray.made_by", &[crate::credits::AUTHOR]), false, None);
     let website = item("url:website", crate::i18n::t("tray.website"));
@@ -242,6 +247,8 @@ fn action_for(t: &VttTray, id: &str) -> Option<Action> {
         "settings" => Action::OpenSettings,
         "quit" => Action::Quit,
         "updates" => Action::CheckUpdates,
+        "report" => Action::ReportProblem,
+        "report:save" => Action::SaveReport,
         "url:website" => Action::OpenUrl(crate::credits::WEBSITE.into()),
         "url:github" => Action::OpenUrl(crate::credits::GITHUB.into()),
         "url:source" => Action::OpenUrl(crate::credits::REPO.into()),

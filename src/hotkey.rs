@@ -73,6 +73,10 @@ pub enum Action {
     CheckUpdates,
     /// Open a web page (About: website, GitHub, license).
     OpenUrl(String),
+    /// Open the prefilled GitHub bug form.
+    ReportProblem,
+    /// Save the problem report as a text file (to e-mail) and open it.
+    SaveReport,
     Quit,
 }
 

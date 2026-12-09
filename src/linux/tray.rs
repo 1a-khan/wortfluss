@@ -258,6 +258,18 @@ impl ksni::Tray for VttTray {
         menu.push(MenuItem::Separator);
         menu.push(item_icon("preferences-system-symbolic", with_key(crate::i18n::t("tray.settings"), &self.shortcut_settings), Action::OpenSettings));
         menu.push(item_icon("software-update-available-symbolic", crate::i18n::t("tray.updates"), Action::CheckUpdates));
+        menu.push(
+            SubMenu {
+                label: crate::i18n::t("tray.report").into(),
+                icon_name: "dialog-warning-symbolic".into(),
+                submenu: vec![
+                    item_icon("web-browser-symbolic", crate::i18n::t("tray.report_github"), Action::ReportProblem),
+                    item_icon("document-save-symbolic", crate::i18n::t("tray.report_save"), Action::SaveReport),
+                ],
+                ..Default::default()
+            }
+            .into(),
+        );
         let mut about: Vec<MenuItem<Self>> = vec![
             StandardItem {
                 label: format!("Wortfluss {}", env!("CARGO_PKG_VERSION")),
